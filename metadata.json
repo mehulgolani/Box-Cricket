@@ -1,0 +1,6 @@
+{
+  "name": "Box Cricket",
+  "description": "Minimal, modern box cricket scoring app with event-sourced ball tracking, over-by-over review, and real-time multi-device sync via Bluetooth, Wi-Fi, and cloud rooms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,290 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60;
+    }
+
+    function isValidUserMatch(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.teamAName is string && data.teamAName.size() >= 1 && data.teamAName.size() <= 60 &&
+             data.teamBName is string && data.teamBName.size() >= 1 && data.teamBName.size() <= 60 &&
+             data.teamAPlayers is list && data.teamAPlayers.size() <= 15 &&
+             (data.teamAPlayers.size() == 0 || data.teamAPlayers[0] is string) &&
+             data.teamBPlayers is list && data.teamBPlayers.size() <= 15 &&
+             (data.teamBPlayers.size() == 0 || data.teamBPlayers[0] is string) &&
+             data.oversPerInnings is int && data.oversPerInnings >= 1 && data.oversPerInnings <= 50 &&
+             data.playersPerTeam is int && data.playersPerTeam >= 2 && data.playersPerTeam <= 15 &&
+             data.wideRuns is int && data.wideRuns >= 0 && data.wideRuns <= 5 &&
+             data.wideRebowl is bool &&
+             data.noBallRuns is int && data.noBallRuns >= 0 && data.noBallRuns <= 5 &&
+             data.noBallRebowl is bool &&
+             data.noBallFreeHit is bool &&
+             data.netHitCountsRuns is bool &&
+             data.lastManBats is bool &&
+             data.retireAndReturn is bool &&
+             data.maxOversPerBowler is int && data.maxOversPerBowler >= 0 && data.maxOversPerBowler <= 50 &&
+             data.tossWinner in ['A', 'B'] &&
+             data.tossChoice in ['BAT', 'BOWL'] &&
+             data.status in ['IN_PROGRESS', 'INNINGS_BREAK', 'COMPLETED'] &&
+             data.summaryText is string && data.summaryText.size() <= 240 &&
+             data.totalBalls is int && data.totalBalls >= 0 && data.totalBalls <= 600;
+    }
+
+    function isValidMatchBall(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.seq is int && data.seq >= 0 && data.seq <= 2000 &&
+             data.inningsIndex is int && data.inningsIndex >= 0 && data.inningsIndex <= 5 &&
+             data.overIndex is int && data.overIndex >= 0 && data.overIndex <= 60 &&
+             data.ballInOver is int && data.ballInOver >= 0 && data.ballInOver <= 30 &&
+             data.legal is bool &&
+             data.strikerId is string && data.strikerId.size() >= 1 && data.strikerId.size() <= 64 &&
+             data.nonStrikerId is string && data.nonStrikerId.size() <= 64 &&
+             data.bowlerId is string && data.bowlerId.size() >= 1 && data.bowlerId.size() <= 64 &&
+             data.runsBat is int && data.runsBat >= 0 && data.runsBat <= 12 &&
+             data.extraType in ['NONE', 'WIDE', 'NOBALL', 'BYE', 'LEGBYE', 'OVERTHROW'] &&
+             data.extraRuns is int && data.extraRuns >= 0 && data.extraRuns <= 12 &&
+             data.netHit is bool &&
+             data.wicketType is string && data.wicketType.size() <= 24 &&
+             data.playerOutId is string && data.playerOutId.size() <= 64 &&
+             data.fielderId is string && data.fielderId.size() <= 64 &&
+             data.nextBatterId is string && data.nextBatterId.size() <= 64 &&
+             data.manualSwapBefore is bool &&
+             data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 80 &&
+             data.eventTimestamp is int && data.eventTimestamp >= 0;
+    }
+
+    function isValidLiveRoom(data) {
+      return data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+             data.activeScorerUid is string && data.activeScorerUid.size() >= 1 && data.activeScorerUid.size() <= 128 &&
+             data.activeScorerName is string && data.activeScorerName.size() >= 1 && data.activeScorerName.size() <= 60 &&
+             data.allowCoScoring is bool &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 30 &&
+             data.memberUids[0] is string &&
+             data.peers is list && data.peers.size() <= 30 &&
+             data.teamAName is string && data.teamAName.size() >= 1 && data.teamAName.size() <= 60 &&
+             data.teamBName is string && data.teamBName.size() >= 1 && data.teamBName.size() <= 60 &&
+             data.teamAPlayers is list && data.teamAPlayers.size() <= 15 &&
+             (data.teamAPlayers.size() == 0 || data.teamAPlayers[0] is string) &&
+             data.teamBPlayers is list && data.teamBPlayers.size() <= 15 &&
+             (data.teamBPlayers.size() == 0 || data.teamBPlayers[0] is string) &&
+             data.rules is map &&
+             data.tossWinner in ['A', 'B'] &&
+             data.tossChoice in ['BAT', 'BOWL'] &&
+             data.matchStatus in ['IN_PROGRESS', 'INNINGS_BREAK', 'COMPLETED'] &&
+             data.roomStatus in ['ACTIVE', 'ENDED'] &&
+             data.currentInningsIndex is int && data.currentInningsIndex >= 0 && data.currentInningsIndex <= 5 &&
+             data.balls is list && data.balls.size() <= 300;
+    }
+
+    // 1. User Profile
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. User Matches
+      match /matches/{matchId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(matchId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(matchId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'teamAName', 'teamBName', 'teamAPlayers', 'teamBPlayers',
+                           'oversPerInnings', 'playersPerTeam', 'wideRuns', 'wideRebowl',
+                           'noBallRuns', 'noBallRebowl', 'noBallFreeHit', 'netHitCountsRuns',
+                           'lastManBats', 'retireAndReturn', 'maxOversPerBowler',
+                           'tossWinner', 'tossChoice', 'status', 'summaryText', 'totalBalls',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'teamAName', 'teamBName', 'teamAPlayers', 'teamBPlayers',
+                           'oversPerInnings', 'playersPerTeam', 'wideRuns', 'wideRebowl',
+                           'noBallRuns', 'noBallRebowl', 'noBallFreeHit', 'netHitCountsRuns',
+                           'lastManBats', 'retireAndReturn', 'maxOversPerBowler',
+                           'tossWinner', 'tossChoice', 'status', 'summaryText', 'totalBalls',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserMatch(incoming(), userId) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(matchId) &&
+                         isValidUserMatch(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'summaryText', 'totalBalls', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(matchId);
+
+        // 2a. Match Balls subcollection
+        match /balls/{ballId} {
+          allow list: if isOwner(userId);
+          allow get: if isOwner(userId) && isValidId(ballId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(ballId) &&
+                           incoming().keys().hasAll([
+                             'userId', 'seq', 'inningsIndex', 'overIndex', 'ballInOver', 'legal',
+                             'strikerId', 'nonStrikerId', 'bowlerId', 'runsBat', 'extraType', 'extraRuns',
+                             'netHit', 'wicketType', 'playerOutId', 'fielderId', 'nextBatterId',
+                             'manualSwapBefore', 'deviceId', 'eventTimestamp', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'seq', 'inningsIndex', 'overIndex', 'ballInOver', 'legal',
+                             'strikerId', 'nonStrikerId', 'bowlerId', 'runsBat', 'extraType', 'extraRuns',
+                             'netHit', 'wicketType', 'playerOutId', 'fielderId', 'nextBatterId',
+                             'manualSwapBefore', 'deviceId', 'eventTimestamp', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidMatchBall(incoming(), userId) &&
+                           incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+          allow update: if isOwner(userId) &&
+                           isValidId(ballId) &&
+                           isValidMatchBall(incoming(), userId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'runsBat', 'extraType', 'extraRuns', 'netHit', 'legal',
+                             'wicketType', 'playerOutId', 'fielderId', 'nextBatterId',
+                             'updatedAt'
+                           ]);
+
+          allow delete: if isOwner(userId) && isValidId(ballId);
+        }
+      }
+    }
+
+    // 3. Live Multi-Device Sync Rooms (keyed by 6-char roomCode)
+    match /live_rooms/{roomCode} {
+      // Single room lookup by exact 6-char secret code for joining, or already a member
+      allow get: if isSignedIn() && isValidRoomCode(roomCode);
+
+      // List queries must filter to memberUids
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       incoming().keys().hasAll([
+                         'hostUid', 'activeScorerUid', 'activeScorerName', 'allowCoScoring',
+                         'memberUids', 'peers', 'teamAName', 'teamBName', 'teamAPlayers',
+                         'teamBPlayers', 'rules', 'tossWinner', 'tossChoice', 'matchStatus',
+                         'roomStatus', 'currentInningsIndex', 'balls', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'hostUid', 'activeScorerUid', 'activeScorerName', 'allowCoScoring',
+                         'memberUids', 'peers', 'teamAName', 'teamBName', 'teamAPlayers',
+                         'teamBPlayers', 'rules', 'tossWinner', 'tossChoice', 'matchStatus',
+                         'roomStatus', 'currentInningsIndex', 'balls', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().hostUid == request.auth.uid &&
+                       incoming().activeScorerUid == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       isValidLiveRoom(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       isValidLiveRoom(incoming()) &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         // Action 1: Join room (add own uid to memberUids and update peers)
+                         (
+                           existing().roomStatus == 'ACTIVE' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'peers', 'updatedAt']) &&
+                           incoming().memberUids.hasAll(existing().memberUids) &&
+                           incoming().memberUids.size() <= existing().memberUids.size() + 1 &&
+                           request.auth.uid in incoming().memberUids
+                         ) ||
+                         // Action 2: Host controls room (co-scoring toggle, scorer lock, end room, or score)
+                         (
+                           request.auth.uid == existing().hostUid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'activeScorerUid', 'activeScorerName', 'allowCoScoring',
+                             'peers', 'matchStatus', 'roomStatus', 'currentInningsIndex', 'balls', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 3: Co-scorer claims scorer lock when allowCoScoring is enabled
+                         (
+                           existing().roomStatus == 'ACTIVE' &&
+                           existing().allowCoScoring == true &&
+                           request.auth.uid in existing().memberUids &&
+                           incoming().activeScorerUid == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'activeScorerUid', 'activeScorerName', 'peers', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 4: Active scorer updates match state (balls, innings, status)
+                         (
+                           existing().roomStatus == 'ACTIVE' &&
+                           request.auth.uid == existing().activeScorerUid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'balls', 'currentInningsIndex', 'matchStatus', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       request.auth.uid == existing().hostUid;
+    }
+  }
+}

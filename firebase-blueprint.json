@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile for Box Cricket Scorer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserMatch": {
+      "title": "UserMatch",
+      "description": "Cloud backup of a user's box cricket match metadata and rules.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "teamAName": { "type": "string" },
+        "teamBName": { "type": "string" },
+        "teamAPlayers": { "type": "array" },
+        "teamBPlayers": { "type": "array" },
+        "oversPerInnings": { "type": "integer" },
+        "playersPerTeam": { "type": "integer" },
+        "wideRuns": { "type": "integer" },
+        "wideRebowl": { "type": "boolean" },
+        "noBallRuns": { "type": "integer" },
+        "noBallRebowl": { "type": "boolean" },
+        "noBallFreeHit": { "type": "boolean" },
+        "netHitCountsRuns": { "type": "boolean" },
+        "lastManBats": { "type": "boolean" },
+        "retireAndReturn": { "type": "boolean" },
+        "maxOversPerBowler": { "type": "integer" },
+        "tossWinner": { "type": "string", "enum": ["A", "B"] },
+        "tossChoice": { "type": "string", "enum": ["BAT", "BOWL"] },
+        "status": { "type": "string", "enum": ["IN_PROGRESS", "INNINGS_BREAK", "COMPLETED"] },
+        "summaryText": { "type": "string" },
+        "totalBalls": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "teamAName", "teamBName", "teamAPlayers", "teamBPlayers",
+        "oversPerInnings", "playersPerTeam", "wideRuns", "wideRebowl",
+        "noBallRuns", "noBallRebowl", "noBallFreeHit", "netHitCountsRuns",
+        "lastManBats", "retireAndReturn", "maxOversPerBowler",
+        "tossWinner", "tossChoice", "status", "summaryText", "totalBalls",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "MatchBall": {
+      "title": "MatchBall",
+      "description": "Single immutable event-sourced ball delivery inside a user match.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "seq": { "type": "integer" },
+        "inningsIndex": { "type": "integer" },
+        "overIndex": { "type": "integer" },
+        "ballInOver": { "type": "integer" },
+        "legal": { "type": "boolean" },
+        "strikerId": { "type": "string" },
+        "nonStrikerId": { "type": "string" },
+        "bowlerId": { "type": "string" },
+        "runsBat": { "type": "integer" },
+        "extraType": { "type": "string", "enum": ["NONE", "WIDE", "NOBALL", "BYE", "LEGBYE"] },
+        "extraRuns": { "type": "integer" },
+        "netHit": { "type": "boolean" },
+        "wicketType": { "type": "string" },
+        "playerOutId": { "type": "string" },
+        "fielderId": { "type": "string" },
+        "nextBatterId": { "type": "string" },
+        "manualSwapBefore": { "type": "boolean" },
+        "deviceId": { "type": "string" },
+        "eventTimestamp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "seq", "inningsIndex", "overIndex", "ballInOver", "legal",
+        "strikerId", "nonStrikerId", "bowlerId", "runsBat", "extraType", "extraRuns",
+        "netHit", "wicketType", "playerOutId", "fielderId", "nextBatterId",
+        "manualSwapBefore", "deviceId", "eventTimestamp", "createdAt", "updatedAt"
+      ]
+    },
+    "LiveRoom": {
+      "title": "LiveRoom",
+      "description": "Real-time multi-device cloud scoring room keyed by 6-character code.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "activeScorerUid": { "type": "string" },
+        "activeScorerName": { "type": "string" },
+        "allowCoScoring": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "peers": { "type": "array" },
+        "teamAName": { "type": "string" },
+        "teamBName": { "type": "string" },
+        "teamAPlayers": { "type": "array" },
+        "teamBPlayers": { "type": "array" },
+        "rules": { "type": "object" },
+        "tossWinner": { "type": "string", "enum": ["A", "B"] },
+        "tossChoice": { "type": "string", "enum": ["BAT", "BOWL"] },
+        "matchStatus": { "type": "string", "enum": ["IN_PROGRESS", "INNINGS_BREAK", "COMPLETED"] },
+        "roomStatus": { "type": "string", "enum": ["ACTIVE", "ENDED"] },
+        "currentInningsIndex": { "type": "integer" },
+        "balls": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hostUid", "activeScorerUid", "activeScorerName", "allowCoScoring",
+        "memberUids", "peers", "teamAName", "teamBName", "teamAPlayers",
+        "teamBPlayers", "rules", "tossWinner", "tossChoice", "matchStatus",
+        "roomStatus", "currentInningsIndex", "balls", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Signed-in user profile document."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/UserMatch" },
+      "description": "User's persisted box cricket matches."
+    },
+    "/users/{userId}/matches/{matchId}/balls/{ballId}": {
+      "schema": { "$ref": "#/entities/MatchBall" },
+      "description": "Ordered ball events for a user's match."
+    },
+    "/live_rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/LiveRoom" },
+      "description": "Multi-device cloud sync room for real-time scoring and viewing."
+    }
+  }
+}

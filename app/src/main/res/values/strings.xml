@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Box Cricket</string>
+    <string name="auth_title">Box Cricket Scorer</string>
+    <string name="auth_subtitle">Fast one-thumb scoring, over-by-over analytics, and real-time multi-device sync over Bluetooth, Wi-Fi, and Cloud Rooms.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_stats">Stats</string>
+    <string name="new_match">New Match</string>
+    <string name="join_live_match">Join Live Match</string>
+    <string name="resume_match">Resume match</string>
+    <string name="recent_matches">Recent matches</string>
+    <string name="empty_matches">No matches yet. Start your first box cricket game.</string>
+    <string name="start_match">Start Match</string>
+    <string name="undo">Undo</string>
+    <string name="extras">Extras</string>
+    <string name="wicket">Wicket</string>
+    <string name="free_hit">FREE HIT</string>
+    <string name="live_tab">Live</string>
+    <string name="scorecard_tab">Scorecard</string>
+    <string name="overs_tab">Overs</string>
+    <string name="end_innings">End Innings</string>
+    <string name="end_match">End Match</string>
+    <string name="share_image">Share Image</string>
+    <string name="export_pdf">Export PDF</string>
+    <string name="made_with_love_credit">Made with ❤️ by Mehul Golani</string>
+</resources>
